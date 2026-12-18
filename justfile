@@ -32,17 +32,17 @@ release-prepare-dlc:
   cp -r markerscollection_icons/packed/dlc {{modular}}/dlc/
 
 release-prepare-dependencies:
-  cp -r tw3-shared-utils/mod_sharedutils_oneliners {{modular}}/mods/mod_sharedutils_oneliners
+  # cp -r tw3-shared-utils/mod_sharedutils_oneliners {{modular}}/mods/mod_sharedutils_oneliners
 
 # builds the "all in one" version of the release by using the "modular" release
 release-make-all-in-one:
   mkdir -p {{allinone}}/mods/mod3dmarkerscollection_allinone/content/scripts/markerscollection
   cp -r {{modular}}/mods/**/content/scripts/markerscollection {{allinone}}/mods/mod3dmarkerscollection_allinone/content/scripts/
-  cp -r {{modular}}/mods/mod_sharedutils_oneliners {{allinone}}/mods
+  # cp -r {{modular}}/mods/mod_sharedutils_oneliners {{allinone}}/mods
   cp -r {{modular}}/dlc {{allinone}}/
 
 precompiled_mod := precompiled + "/mods/mod3dmarkerscollection_precompiled"
-precompiled_scripts := precompiled + "/mods/mod3dmarkerscollection_precompiled/content/scripts"
+precompiled_scripts := precompiled_mod + "/content/scripts"
 precompiled_blob := precompiled_mod + "/content/precompiled.rsblob"
 
 release-make-precompiled: && release-make-precompiled-blob-run
@@ -63,17 +63,20 @@ redkit := "D:/programs/Steam/steamapps/common/The Witcher 3 REDkit/bin/x64_RedKi
 precompiled_windows := "D:/dev/github/tw3-3d-markers-collection/release/precompiled/mods/mod3dmarkerscollection_precompiled"
 # those scripts are the generated "dev scripts" from the shared-utils repo, basically
 # a combination of the vanilla content0 & all of the sharedutils.
-gamescripts := "D:/dev/github/tw3-shared-utils/dev-scripts"
+gamescripts := "$HOME/Documents/The Witcher 3/REDkit/r4data/scripts/"
+rtti_dump := "$HOME/Documents/The Witcher 3/rtti.tsv"
 
 release-make-precompiled-blob-run:
-  @cmd.exe /c "just release-make-precompiled-blob"
-  mv {{precompiled_scripts}}/blob.rsblob {{precompiled_blob}}
+  # @cmd.exe /c "just release-make-precompiled-blob"
+  bottles-cli run -b 'Witcher 3 Tools' -p wcc_lite -- compilescripts "Z:{{gamescripts}}" -patch="Z:$PWD/{{precompiled_scripts}}" -out="Z:$PWD/{{precompiled_mod}}/content/"
+  mv {{precompiled_mod}}/content/blob.rsblob {{precompiled_blob}}
+  # cahirb compile {{precompiled_blob}} "{{gamescripts}}" "{{rtti_dump}}" {{precompiled_scripts}}
   cp info.json {{precompiled_mod}}/content
   cd {{precompiled}} && zip -r mod3dmarkerscollection_precompiled mods dlc
 
-[windows]
-release-make-precompiled-blob:
-  cd "{{redkit}}" ; wcc_lite.exe compilescripts "{{gamescripts}}" -patch="{{precompiled_windows}}/content/scripts" -out "{{precompiled_windows}}/content"
+# [windows]
+# release-make-precompiled-blob:
+#   cd "{{redkit}}" ; wcc_lite.exe compilescripts "{{gamescripts}}" -patch="{{precompiled_windows}}/content/scripts" -out "{{precompiled_windows}}/content"
 
 release-zip:
   cd {{modular}} && zip -r mod3dmarkerscollection mods dlc
