@@ -24,6 +24,7 @@ function cacheLocalMapPins() {
   for (k = 0; k < this.local_map_pins.Size(); k += 1) {
     if (
       local_map_pins[k].isDiscovered || local_map_pins[k].isDisabled
+      || !local_map_pins[k].isKnown
       || !(
            local_map_pins[k].type == 'Entrance'
            || local_map_pins[k].type == 'MonsterNest'
