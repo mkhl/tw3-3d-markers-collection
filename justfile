@@ -14,6 +14,7 @@ release: release-purge release-prepare-dependencies release-prepare-dlc && relea
   cp -r mod3dmarkerscollection_boats {{modular}}/mods
   cp -r mod3dmarkerscollection_races {{modular}}/mods
   cp -r mod3dmarkerscollection_noticeboards {{modular}}/mods
+  cp -r mod3dmarkerscollection_cardinals {{modular}}/mods
   cp -r mod3dmarkerscollection_shared {{modular}}/mods
 
 release-purge:
