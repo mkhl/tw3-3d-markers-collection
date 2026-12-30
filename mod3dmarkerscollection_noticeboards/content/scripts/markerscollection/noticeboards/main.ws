@@ -68,7 +68,7 @@ class TDMCNB_Oneliner extends TDMC_OnelinerUnique {
     player_position: Vector,
     out other: SCommonMapPinInstance
   ) {
-    if (!other.isDiscovered) return;
+    // if (!other.isDiscovered) return;
 
     super.setPositionIfCloser(player_position, other);
   }
