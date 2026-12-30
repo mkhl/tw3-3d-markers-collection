@@ -1,16 +1,14 @@
 @addField(TDMC_Cache)
 var races_oneliners: array<TDMCHR_Oneliner>;
+@addField(TDMC_Cache)
+var boatrace_oneliner: TDMCBR_Oneliner;
 
 @wrapMethod(TDMC_Cache)
 function initialize() {
   wrappedMethod();
 
   races_oneliners.Clear();
-  this.races_oneliners.PushBack((new TDMCHR_Oneliner in this).prepare(
-    "icon_race_boat.png",
-    'BoatRace',
-    this.local_map_pins
-  ));
+  this.boatrace_oneliner =(new TDMCBR_Oneliner in this).prepare();
   this.races_oneliners.PushBack((new TDMCHR_Oneliner in this).prepare(
     "icon_race.png",
     'HorseRace',
@@ -35,6 +33,9 @@ function cacheLocalMapPins() {
 
   for (k = 0; k < this.races_oneliners.Size(); k += 1) {
     this.races_oneliners[k].updateMapPinsCache(this.local_map_pins);
+    if (thePlayer.GetIsHorseRacing()) {
+      this.races_oneliners[k].lookForCloserMapPin(thePlayer.GetWorldPosition());
+    }
   }
 }
 
@@ -45,6 +46,48 @@ function onIntervalFast() {
 
   for (k = 0; k < this.races_oneliners.Size(); k += 1) {
     this.races_oneliners[k].lookForCloserMapPin(thePlayer.GetWorldPosition());
+  }
+}
+
+@wrapMethod(CBoatRacingGateEntity)
+function SetIsActive(val : bool) {
+  var cache: TDMC_Cache = TDMC_CacheGet();
+
+  wrappedMethod(val);
+
+  if (val) {
+    cache.boatrace_oneliner.activateGate(this);
+  } else {
+    cache.boatrace_oneliner.deactivateGate(this);
+  }
+}
+
+class TDMCBR_Oneliner extends TDMC_Oneliner {
+  default tag = "TDMCBR";
+  
+  private var gate: CBoatRacingGateEntity;
+
+  function prepare(): TDMCBR_Oneliner {
+    this.setText("<img src='img://icons/markers/icon_race_boat.png' height='32' width='32' />");
+    this.offset = Vector(0, 0, 1.0);
+
+    return this;
+  }
+  
+  function activateGate(next: CBoatRacingGateEntity) {
+    this.gate = next;
+    this.position = next.GetWorldPosition();
+    if (this.is_registered) {
+      this.update();
+    } else {
+      this.register();
+    }
+  }
+
+  function deactivateGate(last: CBoatRacingGateEntity) {
+    if (this.gate == last) {
+      this.unregister();
+    }
   }
 }
 
@@ -69,4 +112,13 @@ class TDMCHR_Oneliner extends TDMC_OnelinerUnique {
   protected function shouldMapPinBeCached(out pin: SCommonMapPinInstance): bool {
     return pin.type == this.visible_type;
   }
+
+  // protected function setPositionIfCloser(
+  //   player_position: Vector,
+  //   out other: SCommonMapPinInstance
+  // ) {
+  //   // if (!other.isHighlighted) return;
+
+  //   super.setPositionIfCloser(player_position, other);
+  // }
 }
